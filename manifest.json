@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "FocusLens",
+  "version": "1.0.0",
+  "description": "A student-focused productivity tracker and AI-driven tab classifier.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_page": "dashboard.html"
+}

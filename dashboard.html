@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLens - Student Analytics Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: dashboardFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    @keyframes dashboardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .demo-btn {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: var(--color-blue);
+      color: #ffffff;
+      padding: 0.85rem 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 50px;
+      box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3), 0 4px 6px -2px rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .demo-btn:hover {
+      background-color: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.4), 0 10px 10px -5px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Header Styling */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 1.5rem;
+    }
+
+    .title-area h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .title-area p {
+      color: var(--muted-color);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .status-panel {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .status-badge {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-badge.active .dot {
+      background-color: var(--color-green);
+      box-shadow: 0 0 8px var(--color-green);
+    }
+
+    .status-badge.inactive .dot {
+      background-color: var(--muted-color);
+    }
+
+    .status-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+    }
+
+    .stat-card.study::before {
+      background-color: var(--color-green);
+    }
+
+    .stat-card.distraction::before {
+      background-color: var(--color-red);
+    }
+
+    .stat-card.score::before {
+      background-color: var(--color-blue);
+    }
+
+    .stat-card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--muted-color);
+      letter-spacing: 0.75px;
+    }
+
+    .stat-card-value {
+      font-family: var(--font-number);
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      color: var(--text-color);
+    }
+
+    /* Chart Grid Layout */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1.25rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .chart-container {
+      position: relative;
+      flex-grow: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Session Logs Table */
+    .logs-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .logs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logs-header h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .clear-btn {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--color-red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .clear-btn:hover {
+      background-color: var(--color-red);
+      color: white;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+
+    .logs-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .logs-table th {
+      background-color: #0f172a;
+      color: var(--muted-color);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      padding: 1rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .logs-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #1e293b;
+      color: var(--text-color);
+      vertical-align: middle;
+    }
+
+    .logs-table tr:hover td {
+      background-color: rgba(30, 41, 59, 0.5);
+    }
+
+    .logs-table .site-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logs-table .favicon {
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      background-color: #334155;
+      display: inline-block;
+    }
+
+    .logs-table .page-title {
+      font-weight: 600;
+      color: var(--text-color);
+      max-width: 320px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logs-table .domain-name {
+      color: var(--muted-color);
+      font-size: 0.8rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+    }
+
+    .badge-study {
+      background-color: rgba(34, 197, 94, 0.12);
+      color: var(--color-green);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    .badge-distraction {
+      background-color: rgba(239, 68, 68, 0.12);
+      color: var(--color-red);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .badge-lecture {
+      background-color: rgba(234, 179, 8, 0.12);
+      color: var(--color-yellow);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+    }
+
+    .badge-entertainment {
+      background-color: rgba(249, 115, 22, 0.12);
+      color: var(--color-orange);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+    }
+
+    .empty-state {
+      padding: 3rem;
+      text-align: center;
+      color: var(--muted-color);
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="title-area">
+        <h1><span>🔷</span> FocusLens Analytics</h1>
+        <p>Real-time insights on your focus habits and time distribution.</p>
+      </div>
+      <div class="status-panel">
+        <div id="subjects-badge" class="status-badge" style="display: none;">
+          📚 <span id="tracked-subjects-list"></span>
+        </div>
+        <div id="status-badge" class="status-badge inactive">
+          <div class="dot"></div>
+          <span id="status-text">Study Zone: OFF</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Cards Grid -->
+    <section class="stats-grid">
+      <div class="card stat-card study">
+        <div class="stat-card-title">Study Time</div>
+        <div class="stat-card-value" id="stat-study-time">0h 0m</div>
+      </div>
+      <div class="card stat-card distraction">
+        <div class="stat-card-title">Distraction Time</div>
+        <div class="stat-card-value" id="stat-distraction-time">0h 0m</div>
+      </div>
+      <div class="card stat-card score">
+        <div class="stat-card-title">Focus Score</div>
+        <div class="stat-card-value" id="stat-focus-score">-</div>
+      </div>
+    </section>
+
+    <!-- Charts Layout Grid -->
+    <section class="charts-grid">
+      <!-- Donut: Study vs Distraction -->
+      <div class="card chart-card">
+        <h2>Study vs Distraction Time</h2>
+        <div class="chart-container">
+          <canvas id="chart-ratio"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar: Time per subject -->
+      <div class="card chart-card">
+        <h2>Study Time by Subject</h2>
+        <div class="chart-container">
+          <canvas id="chart-subjects"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar: Top 8 Websites by Time -->
+      <div class="card chart-card">
+        <h2>Top 8 Websites by Duration</h2>
+        <div class="chart-container">
+          <canvas id="chart-websites"></canvas>
+        </div>
+      </div>
+
+      <!-- Line: Study activity by hour of day -->
+      <div class="card chart-card">
+        <h2>Hourly Study Activity</h2>
+        <div class="chart-container">
+          <canvas id="chart-hourly"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Log Table -->
+    <section class="card logs-card">
+      <div class="logs-header">
+        <h2>Detailed Session Logs</h2>
+        <button id="clear-logs-btn" class="clear-btn">Clear All Logs</button>
+      </div>
+      <div class="table-wrapper">
+        <table class="logs-table" id="logs-table">
+          <thead>
+            <tr>
+              <th>Website / Page Title</th>
+              <th>Domain</th>
+              <th>Time Spent</th>
+              <th>Badge</th>
+              <th>Subject</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <!-- Dynamically populated rows -->
+          </tbody>
+        </table>
+        <div id="logs-empty" class="empty-state" style="display: none;">
+          No sessions tracked yet. Start browsing to generate focus logs!
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Load Demo Data Button in bottom right -->
+  <button id="load-demo-btn" class="demo-btn" title="Seed 3 days of realistic study data">
+    ⚡ Load Demo Data
+  </button>
+
+  <!-- Chart.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
